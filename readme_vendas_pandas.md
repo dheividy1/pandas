@@ -52,7 +52,7 @@ Mostra o faturamento total de cada produto. Foi utilizado `groupby` com `transfo
 
 Os vendedores são classificados de acordo com o faturamento total:
 
-* Rank 1 → vendedor que mais faturou
+* Rank 1 = vendedor que mais faturou
 * Ranking feito do maior para o menor faturamento
 
 ### Ranking de Produtos
