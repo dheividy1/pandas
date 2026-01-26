@@ -55,3 +55,50 @@ tot_produtos = (df.groupby('produto').agg(faturamento_produtos=('faturamento', '
 tot_produtos['rank_produtos'] = tot_produtos['faturamento_produtos'].rank(ascending=False, method = 'dense')
 tot_produtos = tot_produtos.sort_values('faturamento_produtos', ascending=False).round(2)
 print(tot_produtos)
+
+a('VENDEDORES QUE SUPERAM OU FICAM ABAIXO DA MÉDIA DE FATURAMENTO')
+count_data = df['data'].count()
+media_faturamento = faturamento_total / count_data
+vendedor_fat_vend = df.groupby('vendedor')['faturamento'].sum()
+vendedor_fat_med = vendedor_fat_vend > media_faturamento
+print(vendedor_fat_med)
+
+a('VENDEDOR COM MAIOR QUANTIDADE DE PRODUTOS VENDIDOS X MAIOR FATURAMENTO')
+soma_prod_vend = df.groupby('vendedor')['quantidade'].sum().rank(ascending=False, method='dense')
+top1_prod_vend = soma_prod_vend == 1
+top1_fat_vend = vendedor_fat_vend = df.groupby('vendedor')['faturamento'].sum().rank(ascending=False, method='dense')
+top1_fat_vend = top1_fat_vend == 1
+rank_vend = pd.DataFrame({
+    'top_quantidade': top1_prod_vend, 'top_faturamento': top1_fat_vend})
+print(rank_vend)
+
+a('PERCENTUAL DE PARTICIPAÇÃO DE CADA VENDEDOR')
+fat_por_vendedor = df.groupby('vendedor')['faturamento'].sum()
+participacao = ((fat_por_vendedor / faturamento_total) * 100).sort_values(ascending = False)
+print(participacao)
+
+a('PRODUTO QUE GEROU LUCRO X PRODUTO COM MAIS UNIDADES VENDIDAS')
+prod_mais_fat = df.groupby('produto')['faturamento'].sum().rank(ascending=False, method='dense')
+top1_prod_fat = prod_mais_fat == 1
+prod_mais_vend = df.groupby('produto')['quantidade'].sum().rank(ascending=False, method='dense')
+top1_mais_vend = prod_mais_vend == 1
+
+rank_prod = pd.DataFrame({
+    'top_lucro': top1_prod_fat, 'top_venda': top1_mais_vend})
+print(rank_prod)
+
+a('TICKET MÉDIO POR VENDEDOR')
+fat_total_vend = df.groupby('vendedor')['faturamento'].sum()
+qtd_total_vend = df.groupby('vendedor')['quantidade'].sum()
+ticket_medio_vend = fat_total_vend / qtd_total_vend
+print(ticket_medio_vend)
+
+
+a('RESUMO')
+resumo = df.groupby('vendedor').agg(
+    faturamento_total = ('faturamento', 'sum'),
+    quantidade_total = ('quantidade', 'sum'),
+)
+resumo['ticket_medio_vend'] = (resumo['faturamento_total'] / resumo['quantidade_total'])
+resumo['participacao_percentual'] = ((fat_por_vendedor / faturamento_total) * 100)
+print(resumo.sort_values('faturamento_total', ascending = False))
